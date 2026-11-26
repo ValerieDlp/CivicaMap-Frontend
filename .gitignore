@@ -12,3 +12,5 @@
 /.vscode
 /.zed
 Thumbs.db
+
+**/node_modules/

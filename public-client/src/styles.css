@@ -39,6 +39,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .nav-badge { min-width: 18px; height: 18px; display: inline-grid; place-items: center; padding: 0 5px; background: #e2f1e9; color: var(--green); border-radius: 10px; font-size: 10px; font-weight: 700; }
 
 .page-shell { max-width: 1180px; margin: 0 auto; padding: 38px 28px 72px; }
+.catalog-back-link { margin-bottom: 18px; }
 .hero { min-height: 312px; padding: 55px 64px; display: flex; align-items: center; justify-content: space-between; overflow: hidden; position: relative; background: linear-gradient(113deg, #e8f3ec, #f2f7f2 70%, #e8f0e9); border-radius: 24px; }
 .hero::after { content: ''; width: 380px; height: 380px; position: absolute; right: 5%; top: -60%; background: rgba(255,255,255,.38); border-radius: 50%; }
 .eyebrow { color: var(--green); font-size: 10px; letter-spacing: 1.8px; font-weight: 700; text-transform: uppercase; }

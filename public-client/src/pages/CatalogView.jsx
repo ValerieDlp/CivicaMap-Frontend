@@ -18,6 +18,12 @@ export default function CatalogView() {
 
   return (
     <main className="page-shell">
+      <div className="catalog-back-link">
+        <a className="button button-outline" href="http://127.0.0.1:5173/">
+          <i className="bi bi-arrow-left" aria-hidden="true" />
+          Regresar a CivicaMap
+        </a>
+      </div>
       <section className="hero">
         <div>
           <span className="eyebrow">Servicios para tu comunidad</span>

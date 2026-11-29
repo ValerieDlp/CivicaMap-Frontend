@@ -1,13 +1,17 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useInteraction } from '../context/InteractionContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { createPedido } from '../services/clientApiService.js';
 
 const currency = (amount) => `$${amount.toFixed(2)}`;
 
 export default function CartView() {
   const { cartItems, subtotal, total, updateCartQty, removeFromCart, clearCart } = useInteraction();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [error, setError] = useState('');
-  const [confirming, setConfirming] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   async function changeQty(id, quantity) {
     setError('');
@@ -15,6 +19,34 @@ export default function CartView() {
       await updateCartQty(id, quantity);
     } catch (failure) {
       setError(failure.message);
+    }
+  }
+
+  async function confirmOrder() {
+    setError('');
+    if (!isAuthenticated) {
+      navigate('/login', {
+        state: {
+          from: '/carrito',
+          notice: 'Debes iniciar sesión con una cuenta activa para confirmar tu pedido.',
+        },
+      });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const order = await createPedido(cartItems.map(({ recurso, cantidad }) => ({
+        catalogo_id: recurso.id,
+        cantidad,
+      })));
+      clearCart();
+      navigate('/mis-pedidos', {
+        state: { successMessage: `Pedido ${order?.folio || ''} creado correctamente.`.trim() },
+      });
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -59,22 +91,11 @@ export default function CartView() {
             <h2>Resumen</h2>
             <div className="summary-row"><span>Subtotal</span><strong>{currency(subtotal)}</strong></div>
             <div className="summary-row"><span>Total</span><strong>{currency(total)}</strong></div>
-            <button className="button button-primary button-wide" onClick={() => setConfirming(true)}>
-              Continuar / Confirmar
+            <button className="button button-primary button-wide" onClick={confirmOrder} disabled={submitting}>
+              {submitting ? 'Confirmando pedido...' : 'Continuar / Confirmar'}
             </button>
-            <p className="fine-print">Para confirmar tu solicitud será necesario iniciar sesión.</p>
+            <p className="fine-print">El pago queda pendiente. No se realizará ningún cobro en este paso.</p>
           </aside>
-        </div>
-      )}
-      {confirming && (
-        <div className="modal-backdrop" role="presentation" onClick={() => setConfirming(false)}>
-          <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="login-required-title" onClick={(event) => event.stopPropagation()}>
-            <button className="modal-close" onClick={() => setConfirming(false)} aria-label="Cerrar">×</button>
-            <span className="modal-icon">↗</span>
-            <h2 id="login-required-title">Inicia sesión para continuar</h2>
-            <p>Tu selección queda guardada en esta pestaña. La confirmación de solicitudes estará disponible al iniciar sesión.</p>
-            <button className="button button-primary button-wide" onClick={() => setConfirming(false)}>Entendido</button>
-          </div>
         </div>
       )}
     </main>

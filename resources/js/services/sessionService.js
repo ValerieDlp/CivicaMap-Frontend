@@ -15,6 +15,7 @@ const FLASH_KEY = 'civicamap_flash';
 export const ADMIN_ROLE = 'Administrador';
 export const ADMIN_LOGIN_ROUTE = '/admin/login';
 export const CLIENT_LOGIN_ROUTE = '/login';
+export const STAFF_LOGIN_ROUTE = '/personal/login';
 
 const safeParse = (value) => {
     try {
@@ -60,7 +61,11 @@ export const SessionService = {
     },
 
     isAdmin() {
-        return this.isAuthenticated() && this.hasRole(ADMIN_ROLE);
+        return this.isAuthenticated() && !this.isStaff() && this.hasRole(ADMIN_ROLE);
+    },
+
+    isStaff() {
+        return this.isAuthenticated() && this.getUser()?.area === 'personal';
     },
 
     setFlash(message, type = 'info') {

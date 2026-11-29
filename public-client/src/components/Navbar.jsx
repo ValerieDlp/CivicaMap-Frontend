@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useInteraction } from '../context/InteractionContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 function Badge({ count }) {
   return count > 0 ? <span className="nav-badge">{count}</span> : null;
@@ -7,7 +8,15 @@ function Badge({ count }) {
 
 export default function Navbar() {
   const { cart, wishlist, reservations } = useInteraction();
+  const { isAuthenticated, user, logout, setAuthMessage } = useAuth();
+  const navigate = useNavigate();
   const cartCount = cart.reduce((total, item) => total + item.cantidad, 0);
+
+  async function handleLogout() {
+    const warning = await logout();
+    setAuthMessage(warning || 'Sesión cerrada.');
+    navigate('/login', { replace: true });
+  }
 
   return (
     <header className="site-header">
@@ -20,6 +29,15 @@ export default function Navbar() {
         <NavLink to="/carrito">Carrito <Badge count={cartCount} /></NavLink>
         <NavLink to="/favoritos">Favoritos <Badge count={wishlist.length} /></NavLink>
         <NavLink to="/apartados">Apartados <Badge count={reservations.length} /></NavLink>
+        {isAuthenticated ? (
+          <>
+            <NavLink to="/panel">Mi panel</NavLink>
+            <NavLink to="/mis-pedidos">Pedidos</NavLink>
+            <NavLink to="/mis-apartados">Mis apartados</NavLink>
+            <NavLink to="/mis-reservaciones">Reservaciones</NavLink>
+            <button className="nav-logout" onClick={handleLogout} title={`Cerrar sesión de ${user.nombre}`}>Cerrar sesión</button>
+          </>
+        ) : <NavLink to="/login">Iniciar sesión</NavLink>}
       </nav>
     </header>
   );

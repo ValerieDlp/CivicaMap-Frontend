@@ -1,7 +1,9 @@
 # CívicaMap Public Client
 
 Cliente React independiente para explorar el catálogo público y administrar
-carrito, favoritos y apartados temporales sin iniciar sesión.
+carrito, favoritos y apartados temporales sin iniciar sesión. Al iniciar sesión,
+los favoritos y apartados temporales se sincronizan con la cuenta; el carrito se
+mantiene en la pestaña hasta confirmar un pedido.
 
 ## Ejecutar
 
@@ -14,6 +16,6 @@ define `VITE_API_BASE_URL` en un archivo `.env` dentro de esta carpeta.
 
 Los favoritos se guardan en una cookie por 7 días; carrito y apartados duran
 hasta cerrar la pestaña. Los apartados son locales y no crean una reservación
-en el backend. El contrato actual del catálogo no expone inventario/cupo, así
-que se valida disponibilidad y cantidad positiva entera, sin inventar un límite
-de existencias.
+en el backend. Las cuentas autenticadas pueden revisar pedidos, crear apartados
+persistentes y registrar reservaciones desde el panel. Las sesiones usan un
+token Bearer guardado en `sessionStorage`.

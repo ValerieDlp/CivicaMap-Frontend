@@ -1,57 +1,86 @@
-const API_BASE_URL = (
+import axios from 'axios';
+
+const CLIENT_API_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1/client'
 ).replace(/\/+$/, '');
+const API_ROOT = CLIENT_API_URL.replace(/\/client$/, '');
+const TOKEN_KEY = 'civicamap_auth_token';
 
 export class ClientApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, errors = null) {
     super(message);
     this.name = 'ClientApiError';
     this.status = status;
+    this.errors = errors;
   }
 }
 
-async function request(path) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      headers: { Accept: 'application/json' },
-    });
-  } catch (error) {
-    throw new ClientApiError(
-      'No fue posible conectar con el catálogo. Verifica que la API esté disponible.',
-      0,
-    );
-  }
+const api = axios.create({
+  baseURL: API_ROOT,
+  headers: { Accept: 'application/json' },
+});
 
-  let result;
-  try {
-    result = await response.json();
-  } catch {
-    throw new ClientApiError('La API devolvió una respuesta inválida.', response.status);
-  }
+api.interceptors.request.use((config) => {
+  const token = window.sessionStorage.getItem(TOKEN_KEY);
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
-  if (!response.ok || result?.success === false) {
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status || 0;
+    const body = error.response?.data;
+    if (status === 401 && window.sessionStorage.getItem(TOKEN_KEY)) {
+      window.dispatchEvent(new Event('civicamap:unauthorized'));
+    }
+
+    let message = body?.message;
+    if (status === 401) message = body?.message || 'Tu sesión no está activa. Inicia sesión para continuar.';
+    else if (status === 403) message = 'No tienes permiso para consultar esta información.';
+    else if (status === 409) message = message || 'Ese horario ya no está disponible.';
+    else if (status === 422) {
+      message = Object.values(body?.errors || {}).flat()[0] || message || 'Revisa los datos ingresados.';
+    } else if (status >= 500) message = 'Ocurrió un error en el servidor. Intenta de nuevo más tarde.';
+    else if (!status) message = 'No fue posible conectar con CivicaMap. Verifica que la API esté disponible.';
+    else message = message || 'No se pudo completar la solicitud.';
+
+    return Promise.reject(new ClientApiError(message, status, body?.errors || null));
+  },
+);
+
+async function request(method, path, data) {
+  const response = await api.request({ method, url: path, data });
+  const result = response.data;
+  if (result?.success === false) {
     throw new ClientApiError(
-      result?.message || 'No se pudo completar la consulta del catálogo.',
+      result.message || 'No se pudo completar la solicitud.',
       response.status,
     );
   }
+  return result && Object.prototype.hasOwnProperty.call(result, 'data')
+    ? result.data
+    : result;
+}
 
-  return result?.data;
+function listFrom(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  return [];
 }
 
 export function resolveImageUrl(image) {
   if (!image || typeof image !== 'string') return '';
 
   try {
-    return new URL(image, `${API_BASE_URL}/`).toString();
+    return new URL(image, `${CLIENT_API_URL}/`).toString();
   } catch {
     return '';
   }
 }
 
 export async function getCatalogoPublico() {
-  const data = await request('/catalogo');
+  const data = await request('get', '/client/catalogo');
   if (!Array.isArray(data)) {
     throw new ClientApiError('El catálogo recibido tiene un formato inválido.', 502);
   }
@@ -64,7 +93,7 @@ export async function getCatalogoPublico() {
 }
 
 export async function getDetalleRecurso(id) {
-  const item = await request(`/catalogo/${encodeURIComponent(id)}`);
+  const item = await request('get', `/client/catalogo/${encodeURIComponent(id)}`);
   if (!item || typeof item !== 'object') {
     throw new ClientApiError('El recurso recibido tiene un formato inválido.', 502);
   }
@@ -74,4 +103,52 @@ export async function getDetalleRecurso(id) {
     precio: Number(item.costo) || 0,
     disponible: item.disponible === true || item.estado === true,
   };
+}
+
+export function loginClient(credentials) {
+  return request('post', '/client/login', credentials);
+}
+
+export function registerClient(userData) {
+  return request('post', '/client/register', userData);
+}
+
+export function getClientPerfil() {
+  return request('get', '/client/perfil');
+}
+
+export function logoutClient() {
+  return request('post', '/client/logout');
+}
+
+export function syncGuestData(guestData) {
+  return request('post', '/client/sync-guest-data', guestData);
+}
+
+export async function getPedidos(userId) {
+  return listFrom(await request('get', `/pedidos/usuario/${encodeURIComponent(userId)}`));
+}
+
+export async function createPedido(productos) {
+  return request('post', '/pedidos', { productos });
+}
+
+export async function getApartados(userId) {
+  return listFrom(await request('get', `/apartados/usuario/${encodeURIComponent(userId)}`));
+}
+
+export function createApartado(apartado) {
+  return request('post', '/apartados', apartado);
+}
+
+export function cancelApartado(id) {
+  return request('patch', `/apartados/${encodeURIComponent(id)}/cancelar`);
+}
+
+export async function getReservaciones(userId) {
+  return listFrom(await request('get', `/reservaciones/usuario/${encodeURIComponent(userId)}`));
+}
+
+export function createReservacion(reservacion) {
+  return request('post', '/reservaciones', reservacion);
 }

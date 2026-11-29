@@ -26,21 +26,14 @@ desde `index.html`.
 - La vista de reportes presenta tarjetas, estados de carga/vacío/error y detalle
   con galería de evidencias; si una imagen no carga, muestra un placeholder.
 - Registro, inicio y cierre de sesión de clientes (token Sanctum Bearer).
-<<<<<<< HEAD
-=======
 - **Área administrativa (Actividad 5.2)**, descrita abajo.
->>>>>>> origin/main
+- Administración de roles de personal con categorías visibles y asignación de usuarios existentes.
+- Área independiente de personal, con reportes filtrados por categoría y solo lectura.
 - Catálogo público de servicios y creación de solicitudes del cliente.
 - Perfil del cliente y consulta de sus solicitudes.
 - Mapa/listado de reportes, consulta de categorías y creación de reportes con
   evidencia opcional.
 
-<<<<<<< HEAD
-El backend debe permitir CORS desde el origen del frontend (`FRONTEND_URL` en
-su `.env`). La API actual no autentica las rutas públicas de reportes ni ofrece
-autenticación administrativa; por eso la interfaz no muestra operaciones
-administrativas ni permite editar/eliminar reportes.
-=======
 ## Área administrativa: autenticación con token Sanctum (Actividad 5.2)
 
 Requiere la API con las rutas `/api/v1/admin/*` protegidas (`auth:sanctum`). Administrador de prueba:
@@ -52,6 +45,23 @@ Requiere la API con las rutas `/api/v1/admin/*` protegidas (`auth:sanctum`). Adm
 | `#/admin/dashboard`     | **Guard** (solo administrador) | Bienvenida personalizada e indicadores (`GET /admin/reportes`, `/admin/categorias`) |
 | `#/admin/reportes`      | **Guard** | Lista de reportes con evidencias |
 | `#/admin/reportes/{id}` | **Guard** | Detalle del reporte y galería de evidencias |
+| `#/admin/catalogo`      | **Guard** | Agregar servicios, editar precios/secciones y activar o desactivar su disponibilidad |
+| `#/admin/roles`         | **Guard** | Crear roles, limitar categorías visibles y agregar/quitar usuarios existentes |
+
+El panel y la barra administrativa incluyen un enlace para abrir el sitio de servicios públicos (`http://localhost:5174/`). Cada servicio usa el campo `tipo` como sección/filtro público; solo se muestran servicios activos. Desactivarlos los oculta del sitio sin borrar solicitudes anteriores.
+
+## Área de personal
+
+El administrador crea roles (por ejemplo, Seguridad o Jardinería), les asigna una o más categorías y agrega cuentas existentes desde `#/admin/roles`. Los usuarios administradores no se pueden agregar como personal. La API emite para el personal un token independiente con habilidad `staff`; la lista y el detalle se filtran en el servidor por las categorías asignadas, y no existen operaciones de escritura para esta área.
+La pantalla `#/login` incluye accesos directos a los inicios de sesión administrativo y de personal.
+
+| URL (hash) | Protección | Contenido |
+|------------|------------|-----------|
+| `#/personal/login` | Pública | Inicio de sesión para usuarios asignados a un rol de personal |
+| `#/personal/reportes` | **Guard** | Lista de reportes de las categorías de sus roles |
+| `#/personal/reportes/{id}` | **Guard** | Detalle solo si el reporte pertenece a una categoría asignada |
+
+El backend agrega `Pelea vecinal` y `Jardinería` con la migración y el seeder documentados en su README. Para una base existente ejecuta `php artisan migrate` y `php artisan db:seed --class=CategoriaReporteSeeder`.
 
 Archivos principales:
 
@@ -70,7 +80,6 @@ Pruebas manuales sugeridas: abrir `#/admin/dashboard` sin sesión; iniciar sesi�
 
 El backend debe permitir CORS desde el origen del frontend (`FRONTEND_URL` en
 su `.env`). El sitio público solo lee reportes (`GET /reportes`); la consulta administrativa usa `/admin/reportes` con token. La interfaz no permite editar/eliminar reportes.
->>>>>>> origin/main
 La configuración CORS del backend permite por defecto `http://localhost:5173`
 y `http://127.0.0.1:5173`; si usas otro host o puerto, agrega su origen a
 `FRONTEND_URL` y limpia la caché de configuración de Laravel.

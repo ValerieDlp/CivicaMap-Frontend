@@ -33,6 +33,7 @@ export default function Navbar() {
           <>
             <NavLink to="/panel">Mi panel</NavLink>
             <NavLink to="/mis-pedidos">Pedidos</NavLink>
+            <NavLink to="/mis-pagos">Historial de Pagos</NavLink>
             <NavLink to="/mis-apartados">Mis apartados</NavLink>
             <NavLink to="/mis-reservaciones">Reservaciones</NavLink>
             <button className="nav-logout" onClick={handleLogout} title={`Cerrar sesión de ${user.nombre}`}>Cerrar sesión</button>

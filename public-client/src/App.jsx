@@ -12,6 +12,7 @@ import RegisterView from './pages/RegisterView.jsx';
 import PrivateRoute from './components/PrivateRoute.jsx';
 import UserDashboardView from './pages/UserDashboardView.jsx';
 import MyOrdersView from './pages/MyOrdersView.jsx';
+import PaymentHistoryView from './pages/PaymentHistoryView.jsx';
 import MyApartadosView from './pages/MyApartadosView.jsx';
 import MyReservationsView from './pages/MyReservationsView.jsx';
 
@@ -38,6 +39,7 @@ function Layout() {
         <Route path="/registro" element={<RegisterView />} />
         <Route path="/panel" element={<PrivateRoute><UserDashboardView /></PrivateRoute>} />
         <Route path="/mis-pedidos" element={<PrivateRoute><MyOrdersView /></PrivateRoute>} />
+        <Route path="/mis-pagos" element={<PrivateRoute><PaymentHistoryView /></PrivateRoute>} />
         <Route path="/mis-apartados" element={<PrivateRoute><MyApartadosView /></PrivateRoute>} />
         <Route path="/mis-reservaciones" element={<PrivateRoute><MyReservationsView /></PrivateRoute>} />
         <Route path="*" element={<CatalogView />} />

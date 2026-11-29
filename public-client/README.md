@@ -17,5 +17,7 @@ define `VITE_API_BASE_URL` en un archivo `.env` dentro de esta carpeta.
 Los favoritos se guardan en una cookie por 7 días; carrito y apartados duran
 hasta cerrar la pestaña. Los apartados son locales y no crean una reservación
 en el backend. Las cuentas autenticadas pueden revisar pedidos, crear apartados
-persistentes y registrar reservaciones desde el panel. Las sesiones usan un
-token Bearer guardado en `sessionStorage`.
+persistentes y registrar reservaciones desde el panel. Los pedidos pendientes
+pueden pagarse desde la vista de pedidos; el historial está disponible en
+`/mis-pagos`. En modo sandbox, los escenarios de pago no realizan cargos reales.
+Las sesiones usan un token Bearer guardado en `sessionStorage`.

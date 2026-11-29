@@ -36,12 +36,14 @@ api.interceptors.response.use(
     }
 
     let message = body?.message;
-    if (status === 401) message = body?.message || 'Tu sesión no está activa. Inicia sesión para continuar.';
-    else if (status === 403) message = 'No tienes permiso para consultar esta información.';
+    if (status === 401) message = 'Tu sesión expiró o no es válida. Inicia sesión nuevamente.';
+    else if (status === 403) message = body?.message || 'No tienes permiso para consultar esta información.';
     else if (status === 409) message = message || 'Ese horario ya no está disponible.';
     else if (status === 422) {
       message = Object.values(body?.errors || {}).flat()[0] || message || 'Revisa los datos ingresados.';
-    } else if (status >= 500) message = 'Ocurrió un error en el servidor. Intenta de nuevo más tarde.';
+    } else if (status === 502 || status === 503) {
+      message = body?.message || 'Error de comunicación con la pasarela de pago.';
+    } else if (status >= 500) message = body?.message || 'Ocurrió un error en el servidor. Intenta de nuevo más tarde.';
     else if (!status) message = 'No fue posible conectar con CivicaMap. Verifica que la API esté disponible.';
     else message = message || 'No se pudo completar la solicitud.';
 
@@ -131,6 +133,14 @@ export async function getPedidos(userId) {
 
 export async function createPedido(productos) {
   return request('post', '/pedidos', { productos });
+}
+
+export function procesarPago({ pedido_id, metodo_pago, datos_pago }) {
+  return request('post', '/pagos/procesar', { pedido_id, metodo_pago, datos_pago });
+}
+
+export async function getHistorialPagos(userId) {
+  return listFrom(await request('get', `/pagos/usuario/${encodeURIComponent(userId)}`));
 }
 
 export async function getApartados(userId) {

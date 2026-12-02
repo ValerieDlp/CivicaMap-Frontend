@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
+import { GOOGLE_CLIENT_ID } from '../config.js';
 
 export default function LoginView() {
-  const { login, setAuthMessage } = useAuth();
+  const { login, loginWithGoogle, setAuthMessage } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [correo, setCorreo] = useState('');
@@ -18,6 +20,20 @@ export default function LoginView() {
     setSubmitting(true);
     try {
       const { syncWarning } = await login({ correo, password });
+      setAuthMessage(syncWarning);
+      navigate(location.state?.from || '/panel', { replace: true });
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleGoogle(credential) {
+    setError('');
+    setSubmitting(true);
+    try {
+      const { syncWarning } = await loginWithGoogle(credential);
       setAuthMessage(syncWarning);
       navigate(location.state?.from || '/panel', { replace: true });
     } catch (failure) {
@@ -45,6 +61,12 @@ export default function LoginView() {
         <button className="button button-primary button-wide" disabled={submitting} type="submit">
           {submitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
         </button>
+        {GOOGLE_CLIENT_ID && (
+          <>
+            <div className="auth-divider"><span>o</span></div>
+            <GoogleSignInButton onCredential={handleGoogle} onError={setError} disabled={submitting} />
+          </>
+        )}
         <p className="auth-switch">¿Aún no tienes cuenta? <Link to="/registro">Crear cuenta</Link></p>
       </form>
     </main>

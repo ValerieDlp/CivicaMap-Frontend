@@ -293,3 +293,22 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .detail-image-wrap { background: #dbeafe; }
 .site-footer { background: #18212f; color: #ced4da; }
 .site-footer .brand-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 14px; }
+
+/* ---- Integraciones: Google, reCAPTCHA, Stripe, avatar, créditos del equipo ---- */
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: #87958e; font-size: 11px; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: #e0e9e3; }
+.google-btn-wrap { display: flex; justify-content: center; min-height: 44px; }
+.google-btn-wrap.is-disabled { opacity: .55; pointer-events: none; }
+.recaptcha-wrap { display: flex; justify-content: center; margin: 4px 0 14px; max-width: 100%; overflow-x: auto; }
+.stripe-card-box { padding: 12px 11px; border: 1px solid #dee2e6; border-radius: 8px; background: #fff; }
+.avatar-card { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 13px; }
+.avatar-img { width: 88px; height: 88px; flex: 0 0 88px; border-radius: 50%; object-fit: cover; border: 3px solid var(--mint); }
+.avatar-placeholder { display: grid; place-items: center; background: var(--mint); color: var(--green); font: 800 32px Manrope, sans-serif; }
+.avatar-actions { display: grid; gap: 7px; min-width: 0; font-size: 12px; }
+.avatar-actions input[type="file"] { max-width: 100%; font-size: 11px; }
+.avatar-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.nav-profile { display: inline-flex; align-items: center; gap: 7px; }
+.nav-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.site-footer { flex-wrap: wrap; }
+.team-credits { flex-basis: 100%; text-align: center; font-size: 11px; opacity: .85; }
+@media (max-width: 560px) { .avatar-card { flex-direction: column; text-align: center; } }

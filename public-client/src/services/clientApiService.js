@@ -111,6 +111,20 @@ export function loginClient(credentials) {
   return request('post', '/client/login', credentials);
 }
 
+export function loginWithGoogleCredential(credential) {
+  return request('post', '/client/auth/google', { credential });
+}
+
+export function uploadAvatar(file) {
+  const form = new FormData();
+  form.append('avatar', file);
+  return request('post', '/client/perfil/avatar', form);
+}
+
+export function deleteAvatar() {
+  return request('delete', '/client/perfil/avatar');
+}
+
 export function registerClient(userData) {
   return request('post', '/client/register', userData);
 }
@@ -135,8 +149,8 @@ export async function createPedido(productos) {
   return request('post', '/pedidos', { productos });
 }
 
-export function procesarPago({ pedido_id, metodo_pago, datos_pago }) {
-  return request('post', '/pagos/procesar', { pedido_id, metodo_pago, datos_pago });
+export function procesarPago({ pedido_id, metodo_pago, datos_pago, recaptcha_token }) {
+  return request('post', '/pagos/procesar', { pedido_id, metodo_pago, datos_pago, recaptcha_token });
 }
 
 export async function getHistorialPagos(userId) {

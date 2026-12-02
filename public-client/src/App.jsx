@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import { useInteraction } from './context/InteractionContext.jsx';
 import { useAuth } from './context/AuthContext.jsx';
+import { COURSE_NAME, TEAM_MEMBERS, TEAM_NAME } from './config.js';
 import CartView from './pages/CartView.jsx';
 import CatalogView from './pages/CatalogView.jsx';
 import ProductDetailView from './pages/ProductDetailView.jsx';
@@ -47,6 +48,9 @@ function Layout() {
       <footer className="site-footer">
         <span className="brand-mark"><i className="bi bi-map-fill" aria-hidden="true" /></span>
         <span>CívicaMap · Servicios públicos para una comunidad activa</span>
+        <span className="team-credits">
+          {COURSE_NAME} · {TEAM_NAME}: {TEAM_MEMBERS.join(' · ')}
+        </span>
       </footer>
     </>
   );

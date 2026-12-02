@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { getPedidos, procesarPago } from '../services/clientApiService.js';
+import CheckoutPanel from '../components/CheckoutPanel.jsx';
+import { getPedidos } from '../services/clientApiService.js';
 
 const currency = (amount) => `$${(Number(amount) || 0).toFixed(2)}`;
 
@@ -39,11 +40,6 @@ export default function MyOrdersView() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [checkoutOrder, setCheckoutOrder] = useState(null);
-  const [method, setMethod] = useState('tarjeta');
-  const [scenario, setScenario] = useState('test_success');
-  const [paymentMethodId, setPaymentMethodId] = useState('');
-  const [paymentError, setPaymentError] = useState('');
-  const [paymentBusy, setPaymentBusy] = useState(false);
   const [receipt, setReceipt] = useState(null);
 
   useEffect(() => {
@@ -57,64 +53,33 @@ export default function MyOrdersView() {
 
   function openCheckout(order) {
     setCheckoutOrder(order);
-    setMethod('tarjeta');
-    setScenario('test_success');
-    setPaymentMethodId('');
-    setPaymentError('');
     setReceipt(null);
   }
 
-  async function submitPayment(event) {
-    event.preventDefault();
-    if (!checkoutOrder || paymentBusy) return;
-    setPaymentError('');
-    setPaymentBusy(true);
-    try {
-      const result = await procesarPago({
-        pedido_id: checkoutOrder.id_pedido || checkoutOrder.id,
-        metodo_pago: method,
-        datos_pago: {
-          token: scenario,
-          ...(paymentMethodId.trim() ? { payment_method_id: paymentMethodId.trim() } : {}),
-        },
-      });
-      const payment = result.pago;
-      if (payment.estado === 'Aprobado') {
-        setReceipt(payment);
-        setOrders((current) => current.map((order) => (
-          (order.id_pedido || order.id) === (checkoutOrder.id_pedido || checkoutOrder.id)
-            ? {
-              ...order,
-              estado: 'PAGADO',
-              payment_status: 'Aprobado',
-              payment_method: method,
-              paid_at: payment.pagado_en,
-              transaction_confirmation: payment.numero_transaccion,
-            }
-            : order
-        )));
-      } else {
-        if (payment.estado === 'Procesando') {
-          setOrders((current) => current.map((order) => (
-            (order.id_pedido || order.id) === (checkoutOrder.id_pedido || checkoutOrder.id)
-              ? { ...order, payment_status: 'Procesando' }
-              : order
-          )));
+  const sameOrder = (order, target) => (order.id_pedido || order.id) === (target.id_pedido || target.id);
+
+  function handleApproved(payment) {
+    const target = checkoutOrder;
+    setReceipt(payment);
+    setOrders((current) => current.map((order) => (
+      sameOrder(order, target)
+        ? {
+          ...order,
+          estado: 'PAGADO',
+          payment_status: 'Aprobado',
+          payment_method: 'tarjeta',
+          paid_at: payment.pagado_en,
+          transaction_confirmation: payment.numero_transaccion,
         }
-        setPaymentError(payment.mensaje_pasarela || 'El pago no fue aprobado.');
-      }
-    } catch (failure) {
-      if (failure.status === 503) {
-        setOrders((current) => current.map((order) => (
-          (order.id_pedido || order.id) === (checkoutOrder.id_pedido || checkoutOrder.id)
-            ? { ...order, payment_status: 'Procesando' }
-            : order
-        )));
-      }
-      setPaymentError(failure.message);
-    } finally {
-      setPaymentBusy(false);
-    }
+        : order
+    )));
+  }
+
+  function handleProcessing() {
+    const target = checkoutOrder;
+    setOrders((current) => current.map((order) => (
+      sameOrder(order, target) ? { ...order, payment_status: 'Procesando' } : order
+    )));
   }
 
   return (
@@ -181,47 +146,7 @@ export default function MyOrdersView() {
                 <button className="button button-primary button-wide" onClick={() => setCheckoutOrder(null)}>Listo</button>
               </>
             ) : (
-              <form onSubmit={submitPayment}>
-                <h2 id="checkout-title">Pagar pedido</h2>
-                <p>Pedido {checkoutOrder.id_pedido || checkoutOrder.id}. El monto se obtiene del pedido registrado y no se puede editar.</p>
-                <div className="summary-card">
-                  <div className="summary-row"><span>Total</span><strong>{currency(checkoutOrder.total)}</strong></div>
-                </div>
-                <label className="form-field">
-                  <span>Método de pago</span>
-                  <select value={method} onChange={(event) => setMethod(event.target.value)}>
-                    <option value="tarjeta">Tarjeta de Crédito/Débito</option>
-                    <option value="paypal">PayPal</option>
-                    <option value="transferencia">Transferencia Bancaria</option>
-                  </select>
-                </label>
-                {method === 'tarjeta' && (
-                  <label className="form-field">
-                    <span>Identificador seguro de Stripe (opcional)</span>
-                    <input
-                      type="text"
-                      autoComplete="off"
-                      value={paymentMethodId}
-                      onChange={(event) => setPaymentMethodId(event.target.value)}
-                      placeholder="Déjalo vacío en sandbox"
-                    />
-                  </label>
-                )}
-                <label className="form-field">
-                  <span>Escenario de prueba (simulador)</span>
-                  <select value={scenario} onChange={(event) => setScenario(event.target.value)}>
-                    <option value="test_success">Simular Pago Exitoso</option>
-                    <option value="test_insufficient_funds">Simular Fondos Insuficientes</option>
-                    <option value="test_declined">Simular rechazo del banco</option>
-                    <option value="test_gateway_error">Simular error de comunicación</option>
-                  </select>
-                </label>
-                <p className="fine-print">En modo sandbox no se realizan cargos. Para Stripe real solo se acepta un identificador tokenizado `pm_...`; nunca ingreses números de tarjeta ni códigos de seguridad.</p>
-                {paymentError && <p className="inline-error" role="alert">{paymentError}</p>}
-                <button className="button button-primary button-wide" type="submit" disabled={paymentBusy}>
-                  {paymentBusy ? 'Procesando pago...' : 'Confirmar Pago'}
-                </button>
-              </form>
+              <CheckoutPanel order={checkoutOrder} onApproved={handleApproved} onProcessing={handleProcessing} />
             )}
           </section>
         </div>

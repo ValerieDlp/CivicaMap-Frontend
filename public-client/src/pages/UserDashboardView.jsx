@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import AvatarUploader from '../components/AvatarUploader.jsx';
 import { getApartados, getPedidos, getReservaciones } from '../services/clientApiService.js';
 
 function isUpcoming(item) {
@@ -51,6 +52,7 @@ export default function UserDashboardView() {
       <div className="page-heading">
         <div><span className="eyebrow">Tu cuenta CivicaMap</span><h1>Hola, {user.nombre}</h1><p className="muted">{user.correo}</p></div>
       </div>
+      <AvatarUploader />
       {error && <p className="inline-error" role="alert">{error}</p>}
       {loading ? (
         <div className="state-panel">Cargando el resumen de tu cuenta...</div>

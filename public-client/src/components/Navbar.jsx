@@ -31,7 +31,10 @@ export default function Navbar() {
         <NavLink to="/apartados">Apartados <Badge count={reservations.length} /></NavLink>
         {isAuthenticated ? (
           <>
-            <NavLink to="/panel">Mi panel</NavLink>
+            <NavLink to="/panel" className="nav-profile">
+              {user.avatarThumb && <img className="nav-avatar" src={user.avatarThumb} alt="" />}
+              Mi panel
+            </NavLink>
             <NavLink to="/mis-pedidos">Pedidos</NavLink>
             <NavLink to="/mis-pagos">Historial de Pagos</NavLink>
             <NavLink to="/mis-apartados">Mis apartados</NavLink>

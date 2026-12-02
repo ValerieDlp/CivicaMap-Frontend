@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import {
   getClientPerfil,
   loginClient,
+  loginWithGoogleCredential,
   logoutClient,
   registerClient,
   syncGuestData,
@@ -29,6 +30,9 @@ function normalizeUser(value) {
     id: user.id,
     nombre: user.nombre || user.name || '',
     correo: user.correo || user.email || '',
+    avatar: user.avatar_url || '',
+    avatarThumb: user.avatar_thumb || user.avatar_url || '',
+    conGoogle: Boolean(user.con_google),
   };
 }
 
@@ -84,9 +88,7 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, [clearSession]);
 
-  const login = useCallback(async (credentials) => {
-    setAuthMessage('');
-    const result = await loginClient(credentials);
+  const finishLogin = useCallback(async (result) => {
     const newToken = result?.token || result?.access_token || result?.plainTextToken;
     const newUser = normalizeUser(result);
     if (!newToken || !newUser?.id) {
@@ -111,6 +113,24 @@ export function AuthProvider({ children }) {
     return { user: newUser, syncWarning };
   }, []);
 
+  const login = useCallback(async (credentials) => {
+    setAuthMessage('');
+    return finishLogin(await loginClient(credentials));
+  }, [finishLogin]);
+
+  // OAuth 2.0 con Google: el ID token se canjea en Laravel por un token Sanctum
+  const loginWithGoogle = useCallback(async (credential) => {
+    setAuthMessage('');
+    return finishLogin(await loginWithGoogleCredential(credential));
+  }, [finishLogin]);
+
+  const updateUser = useCallback((apiUser) => {
+    const fresh = normalizeUser(apiUser);
+    if (!fresh) return;
+    window.sessionStorage.setItem(USER_KEY, JSON.stringify(fresh));
+    setUser(fresh);
+  }, []);
+
   const register = useCallback((userData) => registerClient(userData), []);
 
   const logout = useCallback(async () => {
@@ -133,9 +153,11 @@ export function AuthProvider({ children }) {
     authMessage,
     setAuthMessage,
     login,
+    loginWithGoogle,
+    updateUser,
     register,
     logout,
-  }), [token, user, isLoading, authMessage, login, register, logout]);
+  }), [token, user, isLoading, authMessage, login, loginWithGoogle, updateUser, register, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

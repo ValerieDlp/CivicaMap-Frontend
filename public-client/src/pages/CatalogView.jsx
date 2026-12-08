@@ -1,3 +1,4 @@
+import { MAIN_APP_URL } from '../config.js';
 import { useMemo, useState } from 'react';
 import ResourceCard from '../components/ResourceCard.jsx';
 import { useInteraction } from '../context/InteractionContext.jsx';
@@ -19,7 +20,7 @@ export default function CatalogView() {
   return (
     <main className="page-shell">
       <div className="catalog-back-link">
-        <a className="button button-outline" href="http://127.0.0.1:5173/">
+        <a className="button button-outline" href={MAIN_APP_URL}>
           <i className="bi bi-arrow-left" aria-hidden="true" />
           Regresar a CivicaMap
         </a>

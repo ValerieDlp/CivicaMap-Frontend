@@ -5,6 +5,8 @@ import { AuthService } from './services/authService.js';
 import { StaffAuthService } from './services/staffAuthService.js';
 import { ADMIN_LOGIN_ROUTE, STAFF_LOGIN_ROUTE, SessionService } from './services/sessionService.js';
 
+// URL del apartado público (cliente React). En producción: VITE_PUBLIC_APP_URL
+const PUBLIC_APP_URL = import.meta.env.VITE_PUBLIC_APP_URL || 'http://localhost:5174/';
 const app = document.querySelector('#app');
 const API = window.axios;
 // Usuario CLIENTE autenticado (las vistas de cliente lo usan). La sesión administrativa se consulta con SessionService.isAdmin().
@@ -200,7 +202,7 @@ const homePage = () => {
                         <div class="d-flex flex-wrap gap-2">
                             <a href="#/denuncias" class="btn btn-danger btn-lg"><i class="bi bi-megaphone me-2"></i>Realizar denuncia</a>
                             <a href="#/mapa" class="btn btn-light btn-lg"><i class="bi bi-map me-2"></i>Ver mapa del coto</a>
-                            <a href="http://localhost:5174/" class="btn btn-outline-light btn-lg"><i class="bi bi-building me-2"></i>Apartado público</a>
+                            <a href="${PUBLIC_APP_URL}" class="btn btn-outline-light btn-lg"><i class="bi bi-building me-2"></i>Apartado público</a>
                         </div>
                     </div>
                     <div class="col-lg-5"><div class="hero-card p-4 shadow-lg">
@@ -1009,7 +1011,7 @@ const adminDashboardPage = async () => {
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn btn-primary" href="#/admin/reportes"><i class="bi bi-file-earmark-text me-2"></i>Gestionar reportes</a>
                 <a class="btn btn-outline-primary" href="#/admin/catalogo"><i class="bi bi-tags me-2"></i>Gestionar catálogo</a>
-                <a class="btn btn-outline-success" href="http://localhost:5174/" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-2"></i>Ver apartado público</a>
+                <a class="btn btn-outline-success" href="${PUBLIC_APP_URL}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-2"></i>Ver apartado público</a>
             </div>
         </div>
         <div id="page-content">${loadingIndicator('Cargando indicadores...')}</div>
@@ -1066,7 +1068,7 @@ const adminCatalogPage = async () => {
                 ${notice ? alertBox(notice, 'success') : ''}
                 <div id="catalog-alert" role="status"></div>
                 <div class="d-flex flex-wrap justify-content-end mb-3">
-                    <a class="btn btn-outline-success" href="http://localhost:5174/" target="_blank" rel="noopener noreferrer">
+                    <a class="btn btn-outline-success" href="${PUBLIC_APP_URL}" target="_blank" rel="noopener noreferrer">
                         <i class="bi bi-box-arrow-up-right me-1"></i>Abrir sitio público
                     </a>
                 </div>
